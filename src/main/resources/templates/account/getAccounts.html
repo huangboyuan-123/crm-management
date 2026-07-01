@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>账号信息列表</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script type="text/javascript" src="/resources/js/vue.js"></script>
+    <script type="text/javascript" src="/resources/element-ui/lib/index.js"></script>
+    <script type="text/javascript" src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <!--顶部工具栏：添加  只有超级管理员可以查看-->
+    <el-row v-show="isRoot">
+        <el-col :span="4">
+            <el-button type="success" icon="el-icon-plus" round size="small"
+                       @click="openAddAccountWin">添加</el-button>
+        </el-col>
+    </el-row>
+    <!--工具栏与数据表格之间间隙-->
+    <div style="margin: 10px"></div>
+    <!--数据表格-->
+    <el-table :data="accountDataArray" border>
+        <el-table-column label="序号"  align="center" type="index"></el-table-column>
+        <el-table-column label="主键"  align="center" prop="id"></el-table-column>
+        <el-table-column label="账号"  align="center" prop="username"></el-table-column>
+        <el-table-column label="头像" align="center" prop="imgUrl" width="120">
+            <template slot-scope="scope">
+                <div style="display:flex;flex-direction:column;align-items:center">
+                    <el-popover placement="right" title="查看大图" trigger="click">
+                        <el-image slot="reference" :src="'/download/downloadImg.do?imgUrl='.concat(scope.row.imgUrl)"
+                                  style="width: 50px;height: 50px;cursor:pointer"></el-image>
+                        <el-image :src="'/download/downloadImg.do?imgUrl='.concat(scope.row.imgUrl)"
+                                  style="width: 250px;height: 250px"></el-image>
+                    </el-popover>
+                    <el-upload v-if="isRoot" :action="'/upload/uploadFile.do'" :show-file-list="false"
+                               :on-success="(res) => onAvatarSuccess(res, scope.row)"
+                               :before-upload="checkImgSize" accept=".jpg,.JPG,.JPEG,.png,.PNG,.gif,.GIF"
+                               style="margin-top:3px">
+                        <el-button size="mini" type="text" icon="el-icon-edit">换头像</el-button>
+                    </el-upload>
+                </div>
+            </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
+        <el-table-column label="修改时间"  align="center" prop="updateTime" :formatter="updateTimeFmt"></el-table-column>
+        <el-table-column label="状态"  align="center" prop="status" :formatter="statusFmt"></el-table-column>
+        <el-table-column label="角色" align="center" prop="role" :formatter="roleFmt"></el-table-column>
+        <el-table-column label="操作" width="450" align="center" v-if="isRoot">
+            <template slot-scope="scope">
+                <el-form :inline="true" size="small">
+                    <el-form-item>
+                        <el-select v-model="scope.row.role" size="mini" :disabled="scope.row.role==1?true:false"
+                                   @change="roleChange(scope.row)" placeholder="角色" style="width:120px">
+                            <el-option label="超级管理员" :value="1"></el-option>
+                            <el-option label="普通用户" :value="0"></el-option>
+                        </el-select>
+                    </el-form-item>
+                    <el-form-item>
+                        <!--disabled="scope.row.role==1?true:false"那么disabled的值输出来的就是scope.row.role==1?true:false-->
+                        <!--:disabled="scope.row.role==1?true:false"当role的值为1时，disabled的值是禁用（:disabled = true）-->
+                        <el-button :disabled="scope.row.role==1?true:false" type="danger" icon="el-icon-delete"
+                                   @click="delOneAccount(scope.row)">删除</el-button>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button  type="danger" icon="el-icon-refresh" @click="resetAccountPwd(scope.row)">
+                            重置密码</el-button>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-switch :active-value="1" :inactive-value="0" :disabled="scope.row.role==1?true:false"
+                                   @change="switchChange(scope.row)" v-model="scope.row.status" active-text="启用"
+                                   inactive-text="禁用"></el-switch>
+                    </el-form-item>
+                </el-form>
+            </template>
+        </el-table-column>
+    </el-table>
+    <!--分页-->
+    <el-pagination
+            @current-change="currentChange"
+            @size-change="sizeChange"
+            :current-page="pageNum"
+            :total="total"
+            :page-size="pageSize"
+            :page-sizes="pageSizes"
+            background
+            layout="total,sizes,prev,pager,next,jumper"></el-pagination>
+    <!--添加账号窗口-->
+    <el-dialog title="添加账号" :visible.sync="addAccountWinOpenStatus"  @close="addAccountWinClose">
+        <el-form
+                ref="addAccountWinRef"
+                :model="addAccountFormData"
+                :rules="addAccountFormRules">
+            <el-form-item prop="username">
+                <el-input v-model="addAccountFormData.username" prefix-icon="el-icon-user"
+                          placeholder="请输入账号名称"></el-input>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" icon="el-icon-check" @click="addAccountOk">确定</el-button>
+                <el-button type="danger" icon="el-icon-close" @click="resetAddAccountWin">取消</el-button>
+            </el-form-item>
+        </el-form>
+    </el-dialog>
+</div>
+
+<!--引入自定义js-->
+<script type="text/javascript" src="/resources/js/account/getAccounts.js"></script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CRM 管理平台</title>
+    <link rel="stylesheet" href="/resources/js/layuimini/lib/layui-v2.6.3/css/layui.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <link rel="stylesheet" href="/resources/js/layuimini/lib/font-awesome-4.7.0/css/font-awesome.css">
+    <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #0A0A0A;
+        color: #E5E6EB;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* === 顶部栏 === */
+    .topbar {
+        height: 56px;
+        background: #0A0A0A;
+        border-bottom: 1px solid #1F1F24;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+    }
+    .topbar .brand {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #22D068;
+    }
+    .topbar .user-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #C9CDD4;
+        font-size: 14px;
+    }
+    .topbar .user-area img {
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        border: 2px solid #22D068;
+    }
+    .topbar .logout-btn {
+        color: #86909C;
+        font-size: 12px;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .topbar .logout-btn:hover { color: #22D068; }
+
+    /* === 侧边栏 === */
+    .sidebar {
+        position: fixed;
+        top: 56px; left: 0; bottom: 0;
+        width: 250px;
+        background: linear-gradient(180deg, #1a1815 0%, #181a17 30%, #151a17 60%, #141a16 100%);
+        border-right: 1px solid rgba(255,255,255,0.06);
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 2px; }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 18px 16px;
+    }
+    .user-profile .avatar {
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        border: 2px solid rgba(34,208,104,0.4);
+        flex-shrink: 0;
+    }
+    .user-profile .user-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .user-profile .greeting { font-size: 11px; color: #86909C; }
+    .user-profile .uname { font-size: 14px; color: #E5E6EB; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 0 16px; flex-shrink: 0; }
+
+    .menu-scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 0;
+    }
+    .menu-scroll::-webkit-scrollbar { width: 3px; }
+    .menu-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.04); border-radius: 2px; }
+
+    /* 菜单项 */
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 18px;
+        margin: 2px 10px;
+        border-radius: 6px;
+        color: #C9CDD4;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        position: relative;
+        user-select: none;
+    }
+    .menu-item:hover {
+        color: #E5E6EB;
+        background: rgba(255,255,255,0.04);
+    }
+    .menu-item.active {
+        color: #fff;
+        background: rgba(255,255,255,0.07);
+    }
+    .menu-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 8px; bottom: 8px;
+        width: 3px;
+        background: #22D068;
+        border-radius: 0 2px 2px 0;
+    }
+    .menu-icon0 { width: 20px; text-align: center; font-size: 15px; color: #86909C; flex-shrink: 0; }
+    .menu-item.active .menu-icon0, .menu-item:hover .menu-icon0 { color: #22D068; }
+    .menu-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .menu-arrow {
+        font-size: 10px; color: #22D068;
+        opacity: 0.6; flex-shrink: 0;
+        transition: transform 0.25s;
+    }
+    .menu-parent.open > .menu-item .menu-arrow { transform: rotate(90deg); }
+
+    /* 内联展开子菜单 */
+    .submenu-panel {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+        background: rgba(0,0,0,0.15);
+        border-radius: 0 0 6px 6px;
+        margin: 0 10px;
+    }
+    .menu-parent.open > .submenu-panel { max-height: 300px; }
+
+    .submenu-panel a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px 9px 38px;
+        color: #86909C;
+        font-size: 12px;
+        text-decoration: none;
+        transition: all 0.15s;
+        border-left: 3px solid transparent;
+    }
+    .submenu-panel a:hover {
+        color: #22D068;
+        background: rgba(34,208,104,0.05);
+        border-left-color: #22D068;
+    }
+    .submenu-panel a.active {
+        color: #22D068;
+        background: rgba(34,208,104,0.08);
+        border-left-color: #22D068;
+        font-weight: 500;
+    }
+    .sub-icon { width: 18px; text-align: center; font-size: 12px; color: #5E5E66; flex-shrink: 0; }
+    .submenu-panel a:hover .sub-icon, .submenu-panel a.active .sub-icon { color: #22D068; }
+
+    /* === 主内容区 === */
+    .main-area {
+        position: fixed;
+        top: 56px; left: 250px; right: 0; bottom: 0;
+        overflow: hidden;
+    }
+    .tab-bar {
+        height: 36px;
+        background: #0A0A0A;
+        border-bottom: 1px solid #1F1F24;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        gap: 2px;
+    }
+    .tab-item {
+        padding: 6px 14px;
+        font-size: 12px;
+        color: #86909C;
+        cursor: pointer;
+        border-radius: 4px 4px 0 0;
+        transition: all 0.2s;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 160px;
+    }
+    .tab-item span { overflow: hidden; text-overflow: ellipsis; }
+    .tab-item:hover { color: #C9CDD4; background: #1A1A1F; }
+    .tab-item.active { color: #22D068; background: #1A1A1F; }
+    .tab-item .close-tab { font-size: 10px; color: #5E5E66; cursor: pointer; line-height: 1; }
+    .tab-item .close-tab:hover { color: #F56C6C; }
+
+    .tab-content-area { height: calc(100% - 36px); overflow: hidden; }
+    .tab-panel { display: none; width: 100%; height: 100%; }
+    .tab-panel.active { display: block; }
+    .tab-panel iframe { width: 100%; height: 100%; border: none; }
+
+    /* === Hero === */
+    .hero {
+        position: relative; width: 100%; height: 100%; overflow: hidden;
+        background-image: url('/resources/images/travel_bg5.png');
+        background-size: cover; background-position: top; background-repeat: no-repeat;
+    }
+    .hero::after {
+        content: '';
+        position: absolute;
+        top: 0; bottom: 0; right: 0; left: 0;
+        background: linear-gradient(transparent 35%, rgba(10,10,10,0.95));
+        z-index: 1;
+    }
+    .hero-bg { position: absolute; bottom: -12%; z-index: 0; width: 100%; }
+    .hero-bg.b1 { animation: heroIn 1.0s ease-out forwards; }
+    .hero-bg.b2 { animation: heroIn 1.3s ease-out forwards; }
+    .hero-bg.b3 { animation: heroIn 1.5s ease-out forwards; }
+    .hero-title {
+        position: absolute; top: 36%; right: 50%; transform: translate(50%, -50%);
+        z-index: 2; text-align: center; width: 100%;
+    }
+    .hero-title h3 { font-size: 1.2rem; font-weight: 400; letter-spacing: 12px; color: rgba(255,255,255,0.85); animation: heroText 1.0s ease-out forwards; }
+    .hero-title h1 { font-size: 9rem; font-weight: 800; letter-spacing: 36px; text-transform: uppercase; color: #fff; margin: -8px 0; animation: heroText 1.2s ease-out forwards; text-shadow: 0 4px 30px rgba(0,0,0,0.4); }
+    .hero-info { position: absolute; bottom: 18%; width: 100%; display: flex; justify-content: center; z-index: 2; }
+    .hero-info p { font-size: 14px; font-weight: 300; letter-spacing: 1px; line-height: 1.8; color: rgba(255,255,255,0.7); width: 60%; text-align: center; text-shadow: 0 1px 5px rgba(0,0,0,0.3); animation: heroText 1.2s ease-out 0.2s forwards; opacity: 0; }
+    .hero-cta { position: absolute; bottom: 8%; display: flex; justify-content: center; width: 100%; z-index: 2; }
+    .hero-cta button { font-size: 15px; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.85); background: transparent; border: 1px solid rgba(255,255,255,0.7); border-radius: 50px; height: 46px; width: 260px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: all 0.3s; animation: heroText 1.2s ease-out 0.3s forwards; opacity: 0; }
+    .hero-cta button:hover { background: rgba(255,255,255,0.85); color: #1A1A1F; }
+    @keyframes heroIn { from { transform: translateY(200px); } to { transform: translateY(0); } }
+    @keyframes heroText { from { transform: translateY(500px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes heroBg { from { background-position: top; } to { background-position: 50% 14%; } }
+    .hero { animation: heroBg 1.6s ease-out forwards; }
+
+    @media screen and (max-width: 768px) {
+        .sidebar { width: 200px; }
+        .main-area { left: 200px; }
+        .hero-title h1 { font-size: 4rem; letter-spacing: 12px; }
+        .hero-title h3 { font-size: 0.9rem; letter-spacing: 6px; }
+        .hero-info p { width: 85%; font-size: 12px; }
+        .hero-cta button { width: 200px; height: 40px; font-size: 13px; }
+    }
+    </style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<div class="topbar">
+    <div class="brand">◆ CRM 管理平台</div>
+    <div class="user-area">
+        <span id="username">欢迎</span>
+        <img id="headImg" src="/resources/images/default.png" alt="">
+        <span class="logout-btn" onclick="logout()">退出</span>
+    </div>
+</div>
+
+<!-- 侧边栏 -->
+<nav class="sidebar" id="sidebar">
+    <div class="user-profile">
+        <img class="avatar" id="sidebarAvatar" src="/resources/images/default.png" alt="">
+        <div class="user-text">
+            <span class="greeting">上午好 ☀️</span>
+            <span class="uname" id="sidebarUname">Admin</span>
+        </div>
+    </div>
+    <div class="sidebar-divider"></div>
+
+    <div class="menu-scroll">
+        <!-- 仪表盘 -->
+        <a class="menu-item active" data-id="home" data-url="__home__" data-title="仪表盘">
+            <span class="menu-icon0">◫</span>
+            <span class="menu-label">仪表盘</span>
+        </a>
+        <div class="sidebar-divider" style="margin:6px 16px;"></div>
+
+        <!-- 系统管理 -->
+        <div class="menu-parent">
+            <div class="menu-item" data-action="toggle">
+                <span class="menu-icon0">⚙</span>
+                <span class="menu-label">系统管理</span>
+                <span class="menu-arrow">▸</span>
+            </div>
+            <div class="submenu-panel">
+                <a href="javascript:;" data-id="2" data-url="/forward/toPage.do?pageUrl=account/getAccounts" data-title="账号列表"><span class="sub-icon">◉</span> 账号列表</a>
+                <a href="javascript:;" data-id="10" data-url="/forward/toPage.do?pageUrl=position/getPositions" data-title="职位管理"><span class="sub-icon">◉</span> 职位管理</a>
+                <a href="javascript:;" data-id="11" data-url="/forward/toPage.do?pageUrl=log/getLogs" data-title="操作日志"><span class="sub-icon">◉</span> 操作日志</a>
+                <a href="javascript:;" data-id="3" data-url="/forward/toPage.do?pageUrl=account/editHeadImg" data-title="修改头像"><span class="sub-icon">◉</span> 修改头像</a>
+                <a href="javascript:;" data-id="4" data-url="/forward/toPage.do?pageUrl=account/editPwd" data-title="修改密码"><span class="sub-icon">◉</span> 修改密码</a>
+            </div>
+        </div>
+
+        <!-- 客户管理 -->
+        <div class="menu-parent">
+            <div class="menu-item" data-action="toggle">
+                <span class="menu-icon0">◉</span>
+                <span class="menu-label">客户管理</span>
+                <span class="menu-arrow">▸</span>
+            </div>
+            <div class="submenu-panel">
+                <a href="javascript:;" data-id="1" data-url="/forward/toPage.do?pageUrl=user/getUsers" data-title="客户列表"><span class="sub-icon">◉</span> 客户列表</a>
+                <a href="javascript:;" data-id="20" data-url="/forward/toPage.do?pageUrl=tag/getTags" data-title="标签管理"><span class="sub-icon">◉</span> 标签管理</a>
+                <a href="javascript:;" data-id="5" data-url="/forward/toPage.do?pageUrl=dept/getDepts" data-title="部门管理"><span class="sub-icon">◉</span> 部门管理</a>
+            </div>
+        </div>
+
+        <!-- 销售管理 -->
+        <div class="menu-parent">
+            <div class="menu-item" data-action="toggle">
+                <span class="menu-icon0">◎</span>
+                <span class="menu-label">销售管理</span>
+                <span class="menu-arrow">▸</span>
+            </div>
+            <div class="submenu-panel">
+                <a href="javascript:;" data-id="30" data-url="/forward/toPage.do?pageUrl=followup/getFollowUps" data-title="跟进记录"><span class="sub-icon">◉</span> 跟进记录</a>
+                <a href="javascript:;" data-id="31" data-url="/forward/toPage.do?pageUrl=order/getOrders" data-title="订单管理"><span class="sub-icon">◉</span> 订单管理</a>
+                <a href="javascript:;" data-id="32" data-url="/forward/toPage.do?pageUrl=payment/getPayments" data-title="回款管理"><span class="sub-icon">◉</span> 回款管理</a>
+                <a href="javascript:;" data-id="33" data-url="/forward/toPage.do?pageUrl=product/getProducts" data-title="产品管理"><span class="sub-icon">◉</span> 产品管理</a>
+                <a href="javascript:;" data-id="34" data-url="/forward/toPage.do?pageUrl=dashboard/getTodos" data-title="待办提醒"><span class="sub-icon">◉</span> 待办提醒</a>
+            </div>
+        </div>
+
+        <div class="sidebar-divider" style="margin:6px 16px;"></div>
+
+        <a class="menu-item" data-id="40" data-url="/forward/toPage.do?pageUrl=report/getReports" data-title="数据分析">
+            <span class="menu-icon0">◫</span><span class="menu-label">数据分析</span>
+        </a>
+        <a class="menu-item" data-id="6" data-url="/forward/toPage.do?pageUrl=search/getSearchs" data-title="搜索管理">
+            <span class="menu-icon0">◎</span><span class="menu-label">搜索管理</span>
+        </a>
+        <a class="menu-item" data-id="50" data-url="/forward/toPage.do?pageUrl=notification/getNotifications" data-title="通知消息">
+            <span class="menu-icon0">◎</span><span class="menu-label">通知消息</span>
+        </a>
+        <a class="menu-item" data-id="7" data-url="/forward/toPage.do?pageUrl=chart/getCharts" data-title="销售漏斗">
+            <span class="menu-icon0">◫</span><span class="menu-label">销售漏斗</span>
+        </a>
+    </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="main-area">
+    <div class="tab-bar" id="tabBar">
+        <div class="tab-item active" data-tab="home"><span>🏠 首页</span></div>
+    </div>
+    <div class="tab-content-area" id="tabContent">
+        <div class="tab-panel active" data-panel="home">
+            <div class="hero">
+                <img class="hero-bg b3" src="/resources/images/travel_bg4.png" alt="">
+                <img class="hero-bg b2" src="/resources/images/travel_bg3.png" alt="">
+                <img class="hero-bg b1" src="/resources/images/travel_bg1.png" alt="">
+                <div class="hero-title">
+                    <h1>WELCOME</h1>
+                </div>
+                <div class="hero-info">
+                    <p>Welcome to the CRM Management Platform — your command center for customer relationships. Navigate through the sidebar to manage accounts, customers, sales, and analytics.</p>
+                </div>
+                <div class="hero-cta">
+                    <button onclick="openTabById('1')">客户管理 <i class="fa fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/resources/js/axios.min.js"></script>
+<script>
+// === 用户信息 ===
+var user = window.localStorage.getItem("user");
+var userObj = JSON.parse(user);
+var username = userObj.username;
+var imgUrl = userObj.imgUrl;
+document.getElementById("sidebarUname").textContent = username;
+document.getElementById("sidebarAvatar").src = "/download/downloadImg.do?imgUrl=" + imgUrl;
+var hour = new Date().getHours();
+var greeting = hour < 12 ? '上午好 ☀️' : hour < 18 ? '下午好 🌤' : '晚上好 🌙';
+document.querySelector('.user-profile .greeting').textContent = greeting;
+document.getElementById("headImg").src = "/download/downloadImg.do?imgUrl=" + imgUrl;
+document.getElementById("username").textContent = username;
+
+// === 登出 ===
+function logout(){
+    axios({ url: "/account/loginToOut.do", method: "POST", params: {} }).then(function(){
+        window.localStorage.removeItem("user");
+        window.location.href = "/forward/toSimpleLogin.do";
+    });
+}
+
+// === Tab 系统 ===
+function switchTab(tabId){
+    document.querySelectorAll('.tab-item').forEach(function(t){ t.classList.remove('active'); });
+    var tabEl = document.querySelector('.tab-item[data-tab="'+tabId+'"]');
+    if(tabEl) tabEl.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+    var panel = document.querySelector('.tab-panel[data-panel="'+tabId+'"]');
+    if(panel) panel.classList.add('active');
+}
+
+function closeTab(tabId, event){
+    event.stopPropagation();
+    var tab = document.querySelector('.tab-item[data-tab="'+tabId+'"]');
+    var panel = document.querySelector('.tab-panel[data-panel="'+tabId+'"]');
+    if(!tab || !panel) return;
+    var wasActive = tab.classList.contains('active');
+    var tabs = Array.from(document.querySelectorAll('.tab-item'));
+    var idx = tabs.indexOf(tab);
+    tab.remove(); panel.remove();
+    if(wasActive && tabId !== 'home'){
+        var remaining = document.querySelectorAll('.tab-item');
+        if(remaining.length <= 1){ switchTab('home'); clearActive(); document.querySelector('.menu-item[data-id="home"]').classList.add('active'); }
+        else { var next = remaining[Math.min(idx, remaining.length-1)]; if(next) switchTab(next.getAttribute('data-tab')); }
+    }
+}
+
+function clearActive(){
+    document.querySelectorAll('.sidebar .menu-item.active').forEach(function(m){ m.classList.remove('active'); });
+    document.querySelectorAll('.sidebar .submenu-panel a.active').forEach(function(m){ m.classList.remove('active'); });
+}
+
+function setActive(target){
+    clearActive();
+    if(target.closest('.submenu-panel')){
+        target.classList.add('active');
+        var pm = target.closest('.menu-parent');
+        if(pm){ var mi = pm.querySelector('.menu-item'); if(mi) mi.classList.add('active'); }
+    } else if(target.classList.contains('menu-item')){
+        target.classList.add('active');
+    }
+}
+
+function openTabById(dataId){
+    var link = document.querySelector('.sidebar [data-id="'+dataId+'"]');
+    if(!link) return;
+    var url = link.getAttribute('data-url');
+    var title = link.getAttribute('data-title') || '';
+    if(!title){ var lb = link.querySelector('.menu-label'); title = lb ? lb.textContent : link.textContent.replace(/\s+/g,' ').trim(); }
+
+    if(dataId === 'home'){ switchTab('home'); clearActive(); document.querySelector('.menu-item[data-id="home"]').classList.add('active'); return; }
+
+    var tabId = 'tab_'+dataId;
+    if(document.querySelector('.tab-item[data-tab="'+tabId+'"]')){ switchTab(tabId); return; }
+
+    var tabBar = document.getElementById('tabBar');
+    var ti = document.createElement('div');
+    ti.className = 'tab-item'; ti.setAttribute('data-tab', tabId);
+    ti.innerHTML = '<span>'+title+'</span><span class="close-tab" onclick="closeTab(\''+tabId+'\',event)">✕</span>';
+    ti.onclick = function(){ switchTab(tabId); };
+    tabBar.appendChild(ti);
+
+    var ca = document.getElementById('tabContent');
+    var pn = document.createElement('div');
+    pn.className = 'tab-panel'; pn.setAttribute('data-panel', tabId);
+    pn.innerHTML = '<iframe src="'+url+'"></iframe>';
+    ca.appendChild(pn);
+    switchTab(tabId);
+}
+
+// === 侧边栏点击 ===
+document.getElementById('sidebar').addEventListener('click', function(e){
+    // 展开/收起子菜单
+    var toggleBtn = e.target.closest('.menu-item[data-action="toggle"]');
+    if(toggleBtn){
+        var parent = toggleBtn.closest('.menu-parent');
+        if(parent){
+            document.querySelectorAll('.menu-parent.open').forEach(function(p){
+                if(p !== parent) p.classList.remove('open');
+            });
+            parent.classList.toggle('open');
+        }
+        return;
+    }
+
+    // 点击菜单项打开页面
+    var target = e.target.closest('[data-id]');
+    if(!target) return;
+    var dataId = target.getAttribute('data-id');
+    var dataUrl = target.getAttribute('data-url');
+    if(!dataUrl && dataId !== 'home') return;
+
+    setActive(target);
+    openTabById(dataId);
+});
+
+// 首页 tab
+document.querySelector('.tab-item[data-tab="home"]').onclick = function(){
+    switchTab('home'); clearActive();
+    document.querySelector('.menu-item[data-id="home"]').classList.add('active');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>待办提醒</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script src="/resources/js/vue.js"></script>
+    <script src="/resources/element-ui/lib/index.js"></script>
+    <script src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <el-row :gutter="20">
+        <el-col :span="8">
+            <el-card shadow="hover">
+                <div slot="header"><span>公海客户</span></div>
+                <div style="font-size:40px;text-align:center;color:#22D068;text-shadow:0 0 20px rgba(34,208,104,0.3)">{{todos.publicPoolCount||0}}</div>
+                <div style="text-align:center;color:#909399">等待领取的客户</div>
+            </el-card>
+        </el-col>
+        <el-col :span="8">
+            <el-card shadow="hover">
+                <div slot="header"><span>逾期回款</span></div>
+                <div style="font-size:40px;text-align:center;color:#F56C6C">{{todos.overdueCount||0}}</div>
+                <div style="text-align:center;color:#909399">已逾期的回款计划</div>
+            </el-card>
+        </el-col>
+        <el-col :span="8">
+            <el-card shadow="hover">
+                <div slot="header"><span>快捷操作</span></div>
+                <div style="text-align:center">
+                    <el-button type="primary" icon="el-icon-plus" @click="goFollowUp">添加跟进</el-button>
+                    <el-button type="success" icon="el-icon-plus" @click="goOrder">创建订单</el-button>
+                </div>
+            </el-card>
+        </el-col>
+    </el-row>
+    <div style="margin:20px 0"></div>
+    <el-card shadow="hover">
+        <div slot="header"><span>逾期回款明细</span></div>
+        <el-table :data="todos.overduePayments||[]" border>
+            <el-table-column label="客户" prop="customerName"></el-table-column>
+            <el-table-column label="计划金额" prop="plannedAmount"></el-table-column>
+            <el-table-column label="计划日期" prop="plannedDate"></el-table-column>
+            <el-table-column label="状态" prop="status">
+                <template slot-scope="scope"><el-tag type="danger" size="small">逾期</el-tag></template>
+            </el-table-column>
+        </el-table>
+    </el-card>
+</div>
+<script src="/resources/js/dashboard/getTodos.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruiyi.mapper.PositionMapper">
+
+    <resultMap id="PositionResultMap" type="com.ruiyi.domain.Position">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createTime" column="create_time"/>
+        <result property="deptName" column="dept_name"/>
+    </resultMap>
+
+    <select id="selectPositionsByPage" resultMap="PositionResultMap">
+        SELECT p.*, d.name AS dept_name
+        FROM position p
+        LEFT JOIN dept d ON p.dept_id = d.id
+        ORDER BY p.sort_order, p.id
+    </select>
+
+    <insert id="insertPosition" parameterType="com.ruiyi.dto.PositionDto">
+        INSERT INTO position (name, dept_id, sort_order, create_time)
+        VALUES (#{name}, #{deptId}, #{sortOrder}, NOW())
+    </insert>
+
+    <update id="updatePosition" parameterType="com.ruiyi.dto.PositionDto">
+        UPDATE position
+        SET name = #{name}, dept_id = #{deptId}, sort_order = #{sortOrder}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

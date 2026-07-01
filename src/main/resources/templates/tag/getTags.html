@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>标签管理</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script type="text/javascript" src="/resources/js/vue.js"></script>
+    <script type="text/javascript" src="/resources/element-ui/lib/index.js"></script>
+    <script type="text/javascript" src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <el-row type="flex" justify="space-between">
+        <el-col :span="4">
+            <el-button type="success" icon="el-icon-plus" size="small" @click="openAddWin">添加</el-button>
+            <el-button type="danger" icon="el-icon-delete" size="small" @click="delMany">批量删除</el-button>
+        </el-col>
+    </el-row>
+    <div style="margin: 5px"></div>
+    <el-table :data="tagList" border @select-all="selectAll" @select="selectOne">
+        <el-table-column label="复选款" align="center" type="selection"></el-table-column>
+        <el-table-column label="序号" align="center" type="index"></el-table-column>
+        <el-table-column label="主键" align="center" prop="id"></el-table-column>
+        <el-table-column label="标签名称" align="center" prop="name"></el-table-column>
+        <el-table-column label="标签类型" align="center" prop="type"></el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
+        <el-table-column label="操作" width="200" align="center">
+            <template slot-scope="scope">
+                <el-button type="success" icon="el-icon-edit" size="mini" @click="openEditWin(scope.row)">编辑</el-button>
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="delOne(scope.row)">删除</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination
+            :total="total" :current-page="pageNum" :page-size="pageSize" :page-sizes="pageSizes"
+            @current-change="currentChange" @size-change="sizeChange" background
+            layout="total,sizes,prev,pager,next,jumper">
+    </el-pagination>
+
+    <el-dialog :visible.sync="addWinOpenStatus" title="添加标签" @close="addWinClose">
+        <el-form :rules="formRules" :model="addFormData" ref="addWinRef">
+            <el-form-item prop="name" label="名称" label-width="80px">
+                <el-input v-model="addFormData.name" placeholder="标签名称(1-50位)"></el-input>
+            </el-form-item>
+            <el-form-item prop="type" label="类型" label-width="80px">
+                <el-select v-model="addFormData.type" placeholder="请选择类型">
+                    <el-option label="客户标签" value="CUSTOMER"></el-option>
+                    <el-option label="订单标签" value="ORDER"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="" label-width="80px">
+                <el-button type="primary" icon="el-icon-check" @click="addOk">确定</el-button>
+                <el-button type="danger" icon="el-icon-close" @click="addCancel">取消</el-button>
+            </el-form-item>
+        </el-form>
+    </el-dialog>
+
+    <el-dialog :visible.sync="editWinOpenStatus" title="编辑标签" @close="editWinClose">
+        <el-form :rules="formRules" :model="editFormData" ref="editWinRef">
+            <el-form-item prop="name" label="名称" label-width="80px">
+                <el-input v-model="editFormData.name" placeholder="标签名称(1-50位)"></el-input>
+            </el-form-item>
+            <el-form-item prop="type" label="类型" label-width="80px">
+                <el-select v-model="editFormData.type" placeholder="请选择类型">
+                    <el-option label="客户标签" value="CUSTOMER"></el-option>
+                    <el-option label="订单标签" value="ORDER"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="" label-width="80px">
+                <el-button type="primary" icon="el-icon-check" @click="editOk">确定</el-button>
+                <el-button type="danger" icon="el-icon-close" @click="editCancel">取消</el-button>
+            </el-form-item>
+        </el-form>
+    </el-dialog>
+</div>
+<script type="text/javascript" src="/resources/js/tag/getTags.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+CRM+论坛综合管理系统开发需求
+
+一. 技术架构
+
+1. 后端框架：Spring Boot 2.5.2 + MyBatis 2.2.1
+2. 开发语言：Java 8
+3. 构建工具：Maven（单模块）
+4. 数据库：MySQL 8.x（双库：crm + forum_db）
+5. 缓存：Redis 7（Lettuce 连接池）
+6. 模板引擎：Thymeleaf
+7. 前端框架：Layui 2.6.3 + Vue 2 + Element UI + ECharts + Axios
+8. 鉴权方式：自定义 Session 拦截器 + @RequireRole 注解
+9. 分页工具：PageHelper 5.2.0
+10. 工具库：Hutool 5.7.3 + Lombok
+11. 运行端口：8090
+
+二. 数据库设计
+
+2.1 CRM 数据库（crm）
+· account：系统账号表（id, username, pwd(MD5), img_url, role, status, create_time, update_time）
+· user：客户信息表（id, username, birthday, sex, tel, profession, sal, address, remark, dept_id）
+· dept：部门表（id, name, loc）
+· tbl_tran：销售交易表（id, owner, money, name, expected_date, customer_id, stage, type, source）
+· tbl_dic_value：字典值表（id, value, text, order_no, type_code）
+
+2.2 论坛数据库（forum_db）
+· user：论坛用户表（id, username, password(BCrypt), email, avatar, role, created_at, updated_at）
+· post：帖子表（id, section_id, user_id, title, content, is_essence, deleted, view_count, like_count, reply_count, created_at）
+· reply：回复表（id, post_id, user_id, parent_id, content, like_count, created_at）
+· section：版块表（id, name, description, sort_order, created_at）
+· report：举报表（id, reporter_id, target_id, target_type, reason, status, handled_by, handled_at, created_at）
+· tag / post_tag / post_like / user_favorite / private_message / user_view_history / user_follow / user_friend / user_profile / user_level
+
+三. 功能需求
+
+1. 系统管理（CRM 后台）
+· 账号管理：新增账号、删除账号、启用/禁用账号、重置密码（仅超级管理员）。
+· 角色权限：超级管理员（role=1）与普通用户（role=0）二元角色，@RequireRole 注解控制接口权限。
+· 登录认证：用户名 + MD5 加密密码登录，Session 存储用户信息。
+· 验证码：GIF 动图验证码生成（Hutool），HTTP Session 存储。
+· 邮箱验证：QQ 邮箱 SMTP 发送 4 位数字验证码，Redis 存储（TTL 180 秒）。
+· 头像管理：头像上传至本地文件系统（D:/devTools/upload/），支持默认头像。
+· 修改密码：6 位数字密码校验与修改。
+
+2. 客户管理
+· 客户信息：姓名、出生日期、性别、手机号、职业、薪资、地址、备注、所属部门。
+· 客户列表：分页展示，关联查询部门名称和地址。
+· 客户搜索：按姓名、手机号、部门、性别组合条件查询。
+· 客户新增：前端 Element UI 表单校验 + 后端 Hibernate Validator 校验，手机号/身份唯一性检查。
+· 客户编辑：回显数据，修改后更新。
+· 客户删除：单个删除、批量删除（逗号分隔 ID 列表），前端确认弹窗。
+
+3. 组织架构管理
+· 部门管理：新增部门（名称+地址），名称唯一性校验，分页列表展示。
+
+4. 销售数据分析
+· 销售漏斗：按交易阶段（线索→意向→报价→成交→回款）统计数量。
+· 可视化图表：ECharts 柱状图/漏斗图展示各阶段成交数据。
+· 数据关联：交易表 JOIN 字典值表查询阶段名称。
+
+5. 论坛后台管理（第二数据源 forum_db，仅超级管理员可访问）
+
+5.1 数据概览
+· 统计面板：总用户数、今日新增用户、总帖子数、今日新增帖子、精华帖数、总回复数、总版块数、总点赞数、待处理举报数。
+· 实时刷新：点击刷新按钮重新查询数据库。
+
+5.2 论坛用户管理
+· 用户列表：分页展示论坛注册用户（ID、用户名、邮箱、头像、角色、注册时间）。
+· 用户搜索：按用户名（模糊）、邮箱（模糊）、角色（精确）筛选。
+· 角色标识：ADMIN（红色标签）、USER（绿色标签）可视化区分。
+· 安全性：密码字段不返回前端。
+
+5.3 版块管理
+· 版块列表：分页展示，按排序号升序排列。
+· 新增版块：名称（必填，1-50 字符）、描述（选填）、排序号（必填），名称唯一性校验。
+· 编辑版块：回显数据，修改后更新。
+· 删除版块：确认弹窗提示关联帖子影响，物理删除。
+· 版块下拉：为帖子管理提供版块选择列表。
+
+5.4 帖子管理
+· 帖子列表：分页展示，LEFT JOIN 查询作者用户名和版块名称。
+· 帖子搜索：按标题（模糊）、版块（精确）、精华状态（精确）筛选。
+· 精华管理：加精/取消精华，确认弹窗操作。
+· 软删除：设置 deleted=1 标记删除，用户端不可见。
+· 恢复帖子：设置 deleted=0 恢复，仅对已删除帖子显示。
+· 内容预览：点击标题弹窗查看完整帖子内容（标题、作者、版块、时间、正文）。
+· 状态标识：精华帖（红色标签）、已删除（灰色标签）可视化标记。
+
+5.5 回复管理
+· 回复列表：分页展示，LEFT JOIN 查询作者用户名和所属帖子标题。
+· 回复搜索：按帖子 ID（精确）、回复内容（模糊）筛选。
+· 回复删除：确认弹窗操作，物理删除（不可恢复提示）。
+
+5.6 举报处理
+· 举报列表：分页展示，LEFT JOIN 查询举报人用户名。
+· 举报筛选：按状态（待处理/已解决/已驳回）筛选。
+· 举报详情：悬停气泡展示完整举报原因。
+· 处理操作：解决（RESOLVED）/ 驳回（DISMISSED），记录处理时间。
+· 状态标识：待处理（橙色）、已解决（绿色）、已驳回（灰色）标签。
+· 操作限制：仅待处理状态的举报可进行操作，已处理的显示"已处理"标签。
+
+6. 搜索管理
+· 客户搜索：多条件组合搜索页面（姓名、手机号、部门、性别）。
+· 搜索结果分页展示。
+
+7. 通知与消息
+· 邮箱验证码：QQ SMTP SSL 加密发送，Redis 180 秒过期。
+· 待处理举报提醒：数据概览页红色高亮显示待处理数量。
+
+四. 非功能需求
+
+1. 双数据源隔离
+· CRM 业务（crm 库）与论坛管理（forum_db 库）完全隔离，各自独立的 DataSource、SqlSessionFactory、SqlSessionTemplate。
+· CRM Mapper 路径：com.ruiyi.mapper，扫描 mapper/**/*.xml。
+· 论坛 Mapper 路径：com.ruiyi.forum.mapper，扫描 mapper-forum/**/*.xml。
+
+2. 安全性
+· 密码加密：CRM 账号使用自定义 MD5 多轮加盐，论坛用户使用 BCrypt。
+· Session 鉴权：AuthInterceptor 拦截所有请求，未登录返回 401，无权限返回 403。
+· 角色控制：超级管理员（role=1）访问全部功能，普通用户（role=0）仅访问客户/部门/搜索/报表。
+· 公开路径：登录、登出、验证码、邮件发送、文件下载不拦截。
+· 敏感字段保护：论坛用户密码字段不在任何接口中返回。
+
+3. 数据校验
+· 前端校验：Element UI form rules（必填、长度、格式）。
+· 后端校验：Hibernate Validator（@NotNull, @Pattern, @Min, @NotBlank）。
+· 业务校验：唯一性检查（客户手机号、部门名称、版块名称），存在性检查（部门关联）。
+
+4. 性能要求
+· 分页查询：全部分页接口使用 PageHelper，默认每页 10 条。
+· 数据库连接池：HikariCP（CRM 默认配置，论坛手动配置）。
+· Redis 缓存：邮箱验证码 TTL 180 秒，Lettuce 连接池（max-active: 8, max-idle: 8）。
+
+5. 用户体验
+· 响应式布局：Layui 后台框架，侧边栏菜单 + iframe 标签页加载。
+· 操作反馈：Element UI $notify 成功/失败通知，$confirm 危险操作确认。
+· 空数据处理：表格空数据提示，描述字段为 null 时显示 "-"。
+· 长文本处理：帖子内容列表截断 100 字符 + 弹窗查看全文，举报原因悬停气泡。
+
+6. 编码规范
+· 分层架构：Controller → Service → Mapper → XML，严格分层调用。
+· 统一返回：所有接口返回 Result {code, msg, data, total}。
+· URL 规范：所有接口以 .do 结尾，REST 风格 URL 前缀。
+· 包结构：CRM 业务 com.ruiyi.*，论坛管理 com.ruiyi.forum.*，互不交叉。
+
+五. 部署要求
+
+1. 环境依赖
+· JDK 1.8+
+· MySQL 8.x（需提前创建 crm 和 forum_db 两个数据库）
+· Redis 7（localhost:6379，默认无密码）
+
+2. 配置文件
+· application.yml：CRM 主数据源（spring.datasource）+ 论坛数据源（forum.datasource）+ Redis + MyBatis + 上传路径。
+· 数据库初始化：CRM 执行 crm2001.sql，论坛执行 schema.sql + data.sql。
+
+3. 启动方式
+· Maven 打包：mvn clean package
+· 启动命令：java -jar crm-springboot-0.0.1-SNAPSHOT.jar
+· 默认端口：8090
+· 默认管理员：超级管理员（role=1）登录后可见全部菜单

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruiyi.mapper.UserMapper">
+
+    <insert id="insertUser" parameterType="com.ruiyi.dto.UserDto">
+        insert into user(username, birthday, sex, tel, sal, profession, address, remark,
+                         dept_id, source, level, email, follow_status, owner_id, create_time)
+        values(#{username,jdbcType=VARCHAR}, #{birthday,jdbcType=TIMESTAMP}, #{sex,jdbcType=VARCHAR},
+               #{tel,jdbcType=VARCHAR}, #{sal,jdbcType=DOUBLE}, #{profession,jdbcType=VARCHAR},
+               #{address,jdbcType=VARCHAR}, #{remark,jdbcType=VARCHAR}, #{deptId,jdbcType=BIGINT},
+               #{source,jdbcType=VARCHAR}, #{level,jdbcType=VARCHAR}, #{email,jdbcType=VARCHAR},
+               '未跟进', #{ownerId,jdbcType=BIGINT}, NOW())
+    </insert>
+
+    <!--批量插入（Excel导入）-->
+    <insert id="batchInsertUsers" parameterType="java.util.List">
+        insert into user(username, birthday, sex, tel, sal, profession, address, remark,
+                         dept_id, source, level, email, follow_status, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.username}, #{item.birthday}, #{item.sex}, #{item.tel},
+             #{item.sal}, #{item.profession}, #{item.address}, #{item.remark},
+             #{item.deptId}, #{item.source}, #{item.level}, #{item.email},
+             '未跟进', NOW())
+        </foreach>
+    </insert>
+
+    <!--搜索客户信息-->
+    <select id="selectUsersBySearch" resultType="com.ruiyi.domain.User"
+            parameterType="com.ruiyi.dto.UserSearchDto">
+        select u.*, d.name, d.loc, u.dept_id as deptId, u.owner_id as ownerId,
+               u.create_time as createTime, u.update_time as updateTime,
+               u.follow_status as followStatus,
+               a.username as ownerName
+        from user u left join dept d on u.dept_id = d.id
+        left join account a on u.owner_id = a.id
+        <where>
+            <if test="username != null and username != ''">
+               and u.username like concat('%', #{username}, '%')
+            </if>
+            <if test="tel != null and tel != ''">
+                and u.tel like concat('%', #{tel}, '%')
+            </if>
+            <if test="deptName != null and deptName != ''">
+                and d.name like concat('%', #{deptName}, '%')
+            </if>
+            <if test="sex != null and sex != ''">
+                and u.sex = #{sex}
+            </if>
+            <if test="source != null and source != ''">
+                and u.source like concat('%', #{source}, '%')
+            </if>
+            <if test="level != null and level != ''">
+                and u.level = #{level}
+            </if>
+            <if test="followStatus != null and followStatus != ''">
+                and u.follow_status = #{followStatus}
+            </if>
+            <if test="ownerId != null">
+                and u.owner_id = #{ownerId}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateUser" parameterType="com.ruiyi.dto.UserDto">
+        update user set
+            username = #{username,jdbcType=VARCHAR},
+            birthday = #{birthday,jdbcType=TIMESTAMP},
+            sex = #{sex,jdbcType=VARCHAR},
+            tel = #{tel,jdbcType=VARCHAR},
+            profession = #{profession,jdbcType=VARCHAR},
+            sal = #{sal,jdbcType=DOUBLE},
+            address = #{address,jdbcType=VARCHAR},
+            remark = #{remark,jdbcType=VARCHAR},
+            dept_id = #{deptId,jdbcType=BIGINT},
+            source = #{source,jdbcType=VARCHAR},
+            level = #{level,jdbcType=VARCHAR},
+            email = #{email,jdbcType=VARCHAR}
+        where
+            id = #{id}
+    </update>
+
+    <!--查询所有客户（Excel导出）-->
+    <select id="selectAllUsers" resultType="com.ruiyi.domain.User"
+            parameterType="com.ruiyi.dto.UserSearchDto">
+        select u.*, d.name, d.loc, u.dept_id as deptId, u.owner_id as ownerId,
+               u.create_time as createTime, u.update_time as updateTime,
+               u.follow_status as followStatus,
+               a.username as ownerName
+        from user u left join dept d on u.dept_id = d.id
+        left join account a on u.owner_id = a.id
+        <where>
+            <if test="username != null and username != ''">
+               and u.username like concat('%', #{username}, '%')
+            </if>
+            <if test="tel != null and tel != ''">
+                and u.tel like concat('%', #{tel}, '%')
+            </if>
+            <if test="deptName != null and deptName != ''">
+                and d.name like concat('%', #{deptName}, '%')
+            </if>
+            <if test="sex != null and sex != ''">
+                and u.sex = #{sex}
+            </if>
+            <if test="source != null and source != ''">
+                and u.source like concat('%', #{source}, '%')
+            </if>
+            <if test="level != null and level != ''">
+                and u.level = #{level}
+            </if>
+            <if test="followStatus != null and followStatus != ''">
+                and u.follow_status = #{followStatus}
+            </if>
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>操作日志</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script type="text/javascript" src="/resources/js/vue.js"></script>
+    <script type="text/javascript" src="/resources/element-ui/lib/index.js"></script>
+    <script type="text/javascript" src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <el-row type="flex" justify="start">
+        <el-col :span="4">
+            <el-input v-model="searchForm.operator" placeholder="操作人" size="small" clearable></el-input>
+        </el-col>
+        <el-col :span="4" style="margin-left:10px">
+            <el-input v-model="searchForm.module" placeholder="操作模块" size="small" clearable></el-input>
+        </el-col>
+        <el-col :span="4" style="margin-left:10px">
+            <el-button type="primary" icon="el-icon-search" size="small" @click="searchLogs">搜索</el-button>
+            <el-button type="default" icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
+        </el-col>
+    </el-row>
+    <div style="margin: 5px"></div>
+    <el-table :data="logList" border>
+        <el-table-column label="序号" align="center" type="index"></el-table-column>
+        <el-table-column label="主键" align="center" prop="id"></el-table-column>
+        <el-table-column label="操作人" align="center" prop="operator"></el-table-column>
+        <el-table-column label="操作模块" align="center" prop="module"></el-table-column>
+        <el-table-column label="操作类型" align="center" prop="action"></el-table-column>
+        <el-table-column label="操作对象" align="center" prop="target" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column label="IP地址" align="center" prop="ip"></el-table-column>
+        <el-table-column label="操作时间" align="center" prop="createTime"></el-table-column>
+    </el-table>
+    <el-pagination
+            :total="total"
+            :current-page="pageNum"
+            :page-size="pageSize"
+            :page-sizes="pageSizes"
+            @current-change="currentChange"
+            @size-change="sizeChange"
+            background
+            layout="total,sizes,prev,pager,next,jumper">
+    </el-pagination>
+</div>
+<script type="text/javascript" src="/resources/js/log/getLogs.js"></script>
+</body>
+</html>

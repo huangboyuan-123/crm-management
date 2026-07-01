@@ -1,0 +1,3 @@
+1，先安装apache-maven-3.9.9，加压到D盘根目录
+2，安装jdk8，配置环境变量
+3，加压代码包crm-springboot-1.zip，trae工具打开加压的文件夹

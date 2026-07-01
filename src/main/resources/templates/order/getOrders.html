@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>订单管理</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script src="/resources/js/vue.js"></script>
+    <script src="/resources/element-ui/lib/index.js"></script>
+    <script src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <el-row><el-button type="success" icon="el-icon-plus" size="small" @click="openAddWin">创建订单</el-button></el-row>
+    <div style="margin:5px"></div>
+    <el-table :data="orderList" border>
+        <el-table-column label="序号" align="center" type="index"></el-table-column>
+        <el-table-column label="ID" align="center" prop="id" width="60"></el-table-column>
+        <el-table-column label="客户" align="center" prop="customerName"></el-table-column>
+        <el-table-column label="订单金额" align="center" prop="totalAmount"></el-table-column>
+        <el-table-column label="状态" align="center" prop="status">
+            <template slot-scope="scope">
+                <el-tag v-if="scope.row.status=='已完成'" type="success" size="small">已完成</el-tag>
+                <el-tag v-else-if="scope.row.status=='已取消'" type="danger" size="small">已取消</el-tag>
+                <el-tag v-else type="warning" size="small">进行中</el-tag>
+            </template>
+        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createByName"></el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
+        <el-table-column label="操作" width="280" align="center">
+            <template slot-scope="scope">
+                <el-button type="primary" icon="el-icon-view" size="mini" @click="viewDetail(scope.row)">详情</el-button>
+                <el-button v-if="scope.row.status=='进行中'" type="success" icon="el-icon-check" size="mini" @click="completeOrder(scope.row)">完成</el-button>
+                <el-button v-if="scope.row.status=='进行中'" type="info" icon="el-icon-close" size="mini" @click="cancelOrder(scope.row)">取消</el-button>
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="delOne(scope.row)">删除</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination :total="total" :current-page="pageNum" :page-size="pageSize" :page-sizes="pageSizes"
+        @current-change="currentChange" @size-change="sizeChange" background layout="total,sizes,prev,pager,next,jumper"></el-pagination>
+
+    <el-dialog :visible.sync="addWinOpenStatus" title="创建订单" @close="addWinClose" width="600px">
+        <el-form :model="addFormData" ref="addWinRef">
+            <el-form-item label="客户" label-width="80px">
+                <el-select v-model="addFormData.userId" placeholder="请选择客户" filterable>
+                    <el-option v-for="u in userList" :label="u.username" :value="u.id"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="产品明细" label-width="80px">
+                <el-row v-for="(item,index) in addFormData.items" :key="index" style="margin-bottom:5px">
+                    <el-select v-model="item.productId" placeholder="产品" style="width:40%" @change="onProductChange(index)">
+                        <el-option v-for="p in productList" :label="p.name+' (¥'+p.price+')'" :value="p.id"></el-option>
+                    </el-select>
+                    <el-input-number v-model="item.quantity" :min="1" placeholder="数量" style="width:20%;margin-left:5px"></el-input-number>
+                    <el-input-number v-model="item.price" :min="0" :precision="2" placeholder="单价" style="width:25%;margin-left:5px"></el-input-number>
+                    <el-button type="danger" icon="el-icon-delete" size="mini" style="margin-left:5px" @click="removeItem(index)"></el-button>
+                </el-row>
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="addItem">添加产品</el-button>
+            </el-form-item>
+            <el-form-item label="附件" label-width="80px">
+                <el-input v-model="addFormData.attachment" placeholder="附件路径（可选）"></el-input>
+            </el-form-item>
+            <el-form-item label="" label-width="80px">
+                <el-button type="primary" icon="el-icon-check" @click="addOk">确定</el-button>
+                <el-button type="danger" icon="el-icon-close" @click="addCancel">取消</el-button>
+            </el-form-item>
+        </el-form>
+    </el-dialog>
+
+    <el-dialog :visible.sync="detailWinOpenStatus" title="订单详情" @close="detailWinClose" width="700px">
+        <div v-if="orderDetail">
+            <p><b>客户:</b> {{orderDetail.customerName}}</p>
+            <p><b>金额:</b> ¥{{orderDetail.totalAmount}}</p>
+            <p><b>状态:</b> {{orderDetail.status}}</p>
+            <p><b>附件:</b> {{orderDetail.attachment||'无'}}</p>
+            <el-table :data="orderDetail.items" border>
+                <el-table-column label="产品" prop="productName"></el-table-column>
+                <el-table-column label="数量" prop="quantity"></el-table-column>
+                <el-table-column label="单价" prop="price"></el-table-column>
+                <el-table-column label="小计">
+                    <template slot-scope="scope">{{(scope.row.price*scope.row.quantity).toFixed(2)}}</template>
+                </el-table-column>
+            </el-table>
+        </div>
+    </el-dialog>
+</div>
+<script src="/resources/js/order/getOrders.js"></script>
+</body>
+</html>

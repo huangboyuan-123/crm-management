@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>回款管理</title>
+    <link rel="stylesheet" href="/resources/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css">
+    <script src="/resources/js/vue.js"></script>
+    <script src="/resources/element-ui/lib/index.js"></script>
+    <script src="/resources/js/axios.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <el-row><el-button type="success" icon="el-icon-plus" size="small" @click="openAddWin">添加回款计划</el-button></el-row>
+    <div style="margin:5px"></div>
+    <el-table :data="paymentList" border :row-class-name="rowClass">
+        <el-table-column label="序号" align="center" type="index"></el-table-column>
+        <el-table-column label="客户" align="center" prop="customerName"></el-table-column>
+        <el-table-column label="订单金额" align="center" prop="orderTotalAmount"></el-table-column>
+        <el-table-column label="计划金额" align="center" prop="plannedAmount"></el-table-column>
+        <el-table-column label="实际金额" align="center" prop="actualAmount"></el-table-column>
+        <el-table-column label="计划日期" align="center" prop="plannedDate"></el-table-column>
+        <el-table-column label="实际回款日" align="center" prop="paidDate"></el-table-column>
+        <el-table-column label="状态" align="center" prop="status">
+            <template slot-scope="scope">
+                <el-tag v-if="scope.row.status=='已回款'" type="success" size="small">已回款</el-tag>
+                <el-tag v-else-if="scope.row.status=='逾期'" type="danger" size="small">逾期</el-tag>
+                <el-tag v-else type="warning" size="small">未回款</el-tag>
+            </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column label="操作" width="220" align="center">
+            <template slot-scope="scope">
+                <el-button v-if="scope.row.status!='已回款'" type="success" icon="el-icon-check" size="mini" @click="markPaid(scope.row)">确认回款</el-button>
+                <el-button type="primary" icon="el-icon-edit" size="mini" @click="openEditWin(scope.row)">编辑</el-button>
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="delOne(scope.row)">删除</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination :total="total" :current-page="pageNum" :page-size="pageSize" :page-sizes="pageSizes"
+        @current-change="currentChange" @size-change="sizeChange" background layout="total,sizes,prev,pager,next,jumper"></el-pagination>
+
+    <el-dialog :visible.sync="addWinOpenStatus" title="添加回款计划" @close="addWinClose">
+        <el-form :rules="formRules" :model="addFormData" ref="addWinRef">
+            <el-form-item prop="orderId" label="订单" label-width="80px">
+                <el-select v-model="addFormData.orderId" placeholder="请选择订单">
+                    <el-option v-for="o in orderList" :label="'订单#'+o.id+' - '+o.customerName" :value="o.id"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item prop="plannedAmount" label="金额" label-width="80px"><el-input-number v-model="addFormData.plannedAmount" :min="0" :precision="2"></el-input-number></el-form-item>
+            <el-form-item prop="plannedDate" label="计划日期" label-width="80px"><el-date-picker v-model="addFormData.plannedDate" value-format="yyyy-MM-dd"></el-date-picker></el-form-item>
+            <el-form-item prop="remark" label="备注" label-width="80px"><el-input v-model="addFormData.remark"></el-input></el-form-item>
+            <el-form-item label="" label-width="80px"><el-button type="primary" icon="el-icon-check" @click="addOk">确定</el-button><el-button type="danger" icon="el-icon-close" @click="addCancel">取消</el-button></el-form-item>
+        </el-form>
+    </el-dialog>
+    <el-dialog :visible.sync="editWinOpenStatus" title="编辑回款计划" @close="editWinClose">
+        <el-form :model="editFormData" ref="editWinRef">
+            <el-form-item prop="plannedAmount" label="金额" label-width="80px"><el-input-number v-model="editFormData.plannedAmount" :min="0" :precision="2"></el-input-number></el-form-item>
+            <el-form-item prop="plannedDate" label="计划日期" label-width="80px"><el-date-picker v-model="editFormData.plannedDate" value-format="yyyy-MM-dd"></el-date-picker></el-form-item>
+            <el-form-item prop="remark" label="备注" label-width="80px"><el-input v-model="editFormData.remark"></el-input></el-form-item>
+            <el-form-item label="" label-width="80px"><el-button type="primary" icon="el-icon-check" @click="editOk">确定</el-button><el-button type="danger" icon="el-icon-close" @click="editCancel">取消</el-button></el-form-item>
+        </el-form>
+    </el-dialog>
+</div>
+<script src="/resources/js/payment/getPayments.js"></script>
+</body>
+</html>

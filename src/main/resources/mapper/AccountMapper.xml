@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruiyi.mapper.AccountMapper">
+
+    <!--如果类里面有属性，与数据库表字段对应不上，那么需要使用结果集映射来把属性与表字段关联起来-->
+    <resultMap id="accountSql" type="com.ruiyi.domain.Account">
+        <id column="id" property="id"></id>
+        <result column="username" property="username"></result>
+        <result column="pwd" property="pwd"></result>
+        <result column="img_url" property="imgUrl"></result>
+        <result column="create_time" property="createTime"></result>
+        <result column="update_time" property="updateTime"></result>
+        <result column="role" property="role"></result>
+        <result column="status" property="status"></result>
+    </resultMap>
+
+    <sql id="baseAccountSql">
+        id,username,pwd,img_url,create_time,update_time,role,status
+    </sql>
+
+	<select id="selectAccountByLogin" resultMap="accountSql" parameterType="com.ruiyi.dto.AccountDto">
+		select <include refid="baseAccountSql"/> from account where username = #{username} and pwd = #{pwd} and status = 1
+    </select>
+
+    <insert id="insertAccount" parameterType="String">
+        insert into account(username,pwd,create_time,role,status)
+            values(#{arg0},'c2f365c379ea6da2c2e42675fae561ac',now(),0,1)
+    </insert>
+
+</mapper>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>后台管理-登陆</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="Access-Control-Allow-Origin" content="*">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" href="/resources/js/layuimini/lib/layui-v2.6.3/css/layui.css" media="all">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css" media="all">
+    <style>
+        * { box-sizing: border-box; }
+        .main-body {top:50%;left:50%;position:absolute;-webkit-transform:translate(-50%,-50%);-moz-transform:translate(-50%,-50%);-ms-transform:translate(-50%,-50%);-o-transform:translate(-50%,-50%);transform:translate(-50%,-50%);overflow:hidden;}
+        .login-main .login-bottom .center .item input {display:inline-block;width:227px;height:22px;padding:0;position:absolute;border:0;outline:0;font-size:14px;letter-spacing:0;color:#E5E6EB;background:transparent;}
+        .login-main .login-bottom .center .item .icon {display:inline-block;width:33px;height:22px;opacity:0.5;}
+        .login-main .login-bottom .center .item {width:288px;height:35px;border-bottom:1px solid #2E2E33;margin-bottom:35px;transition:border-color 0.3s;}
+        .login-main .login-bottom .center .item:focus-within {border-bottom-color:#22D068;}
+        .login-main {width:428px;position:relative;float:left;}
+        .login-main .login-top {
+            height:117px;
+            background:linear-gradient(135deg, #10b860 0%, #22D068 50%, #26e070 100%);
+            border-radius:12px 12px 0 0;
+            font-size:30px;font-weight:600;color:#0A0A0A;
+            line-height:117px;text-align:center;overflow:hidden;
+            position:relative;
+        }
+        .login-main .login-top .bg1 {display:inline-block;width:74px;height:74px;background:#0A0A0A;opacity:.06;border-radius:0 74px 0 0;position:absolute;left:0;top:43px;}
+        .login-main .login-top .bg2 {display:inline-block;width:94px;height:94px;background:#0A0A0A;opacity:.06;border-radius:50%;position:absolute;right:-16px;top:-16px;}
+        .login-main .login-bottom {
+            width:428px;
+            background:#1A1A1F;
+            border-radius:0 0 12px 12px;
+            padding-bottom:53px;
+            border:1px solid #2E2E33;
+            border-top:none;
+        }
+        .login-main .login-bottom .center {width:288px;margin:0 auto;padding-top:40px;padding-bottom:15px;position:relative;}
+        body {background:#0A0A0A;position:static;font-size:12px;}
+        input::-webkit-input-placeholder {color:#5E5E66;}
+        input::-moz-placeholder {color:#5E5E66;}
+        input:-moz-placeholder {color:#5E5E66;}
+        input:-ms-input-placeholder {color:#5E5E66;}
+        input:-webkit-autofill {-webkit-box-shadow:0 0 0 1000px #1A1A1F inset !important;-webkit-text-fill-color:#E5E6EB !important;}
+        html {height:100%;}
+        .login-main .login-bottom .login-btn {
+            width:288px;height:44px;
+            background:#22D068;
+            border-radius:4px;
+            margin:24px auto 0;
+            text-align:center;line-height:44px;
+            color:#0A0A0A;font-size:15px;font-weight:600;
+            letter-spacing:1px;cursor:pointer;border:none;
+            transition:all 0.3s ease;
+        }
+        .login-main .login-bottom .login-btn:hover {
+            background:#34e07a;
+            box-shadow:0 0 24px rgba(34,208,104,0.4);
+            transform:translateY(-1px);
+        }
+        .login-main .login-bottom .center .item .validateImg {
+            position:absolute;right:1px;cursor:pointer;
+            height:36px;border:1px solid #2E2E33;border-radius:4px;
+        }
+        .footer {left:0;bottom:0;color:#86909C;width:100%;position:absolute;text-align:center;line-height:30px;padding-bottom:10px;font-size:13px;}
+        .padding-5 {padding:5px !important;}
+        .footer a,.footer span {color:#86909C;}
+        @media screen and (max-width:428px) {.login-main {width:360px !important;}
+            .login-main .login-top {width:360px !important;}
+            .login-main .login-bottom {width:360px !important;}
+        }
+    </style>
+</head>
+<body>
+<div class="main-body">
+    <div class="login-main">
+        <div class="login-top">
+            <span>CRM后台登录</span>
+            <span class="bg1"></span>
+            <span class="bg2"></span>
+        </div>
+        <form class="layui-form login-bottom" action="javascript:;">
+            <div class="center">
+                <div class="item">
+                    <span class="icon icon-2"></span>
+                    <input type="text" id="username" name="username" value="admin" lay-verify="required"  placeholder="请输入登录账号" maxlength="24"/>
+                </div>
+
+                <div class="item">
+                    <span class="icon icon-3"></span>
+                    <input type="password" name="password" value="123456" lay-verify="required"  placeholder="请输入密码" maxlength="20">
+                    <span class="bind-password icon icon-4"></span>
+                </div>
+                <!--发送邮箱验证码-->
+                <div class="item">
+                    <input type="text" id="email" name="email" value="1597156884@qq.com" lay-verify="required"  placeholder="请输入邮箱" maxlength="24"/>
+                </div>
+                <div class="item">
+                    <input type="button" value="获取验证码" onclick="getEmailCode()" style="width: 200px;height: 30px;color:#0A0A0A;background:#22D068;border-radius:4px;border:none;cursor:pointer;font-weight:600;margin-left: 50px;transition:all 0.25s;"
+                           onmouseover="this.style.background='#34e07a';this.style.boxShadow='0 0 12px rgba(34,208,104,0.4)'"
+                           onmouseout="this.style.background='#22D068';this.style.boxShadow='none'">
+                </div>
+                <div id="validatePanel" class="item" style="width: 137px;">
+                    <input type="text" name="captcha" lay-verify="required" placeholder="请输入验证码" maxlength="4">
+                    <img class="validateImg" src="/captcha/getCaptcha.do" onclick="this.src='/captcha/getCaptcha.do?'+new Date().getTime()" title="点击刷新验证码">
+                </div>
+
+            </div>
+            <div class="layui-form-item" style="text-align:center; width:100%;height:100%;margin:0px;">
+                <button class="login-btn" lay-submit="" lay-filter="login">立即登录</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/resources/js/layuimini/lib/layui-v2.6.3/layui.js" charset="utf-8"></script>
+<script src="/resources/js/axios.min.js"></script>
+<script src="/resources/js/jquery-3.4.1.min.js"></script>
+<script>
+    function getEmailCode(){
+        let usernameval = document.getElementById("username").value;
+        let emailval = document.getElementById("email").value;
+        axios({
+            url:"/email/send.do",
+            method:"POST",
+            params:{
+                username:usernameval,
+                email:emailval,
+            }
+        }).then((result)=>{
+            console.log(result);
+            if (result.data.code==-1){
+                alert("请"+result.data.msg+"秒后重试")
+            }else {
+                alert("请查看邮箱")
+            }
+        }).catch((result)=>{
+            alert("请求失败");
+        });
+    }
+
+
+    layui.use(['form','jquery'], function(){
+        var $ = layui.jquery,
+        form = layui.form,
+        layer = layui.layer;
+
+        // 登录过期的时候，跳出ifram框架
+        if (top.location != self.location) top.location = self.location;
+
+        $('.bind-password').on('click', function () {
+            if ($(this).hasClass('icon-5')) {
+                $(this).removeClass('icon-5');
+                $("input[name='password']").attr('type', 'password');
+            } else {
+                $(this).addClass('icon-5');
+                $("input[name='password']").attr('type', 'text');
+            }
+        });
+
+        $('.icon-nocheck').on('click', function () {
+            if ($(this).hasClass('icon-check')) {
+                $(this).removeClass('icon-check');
+            } else {
+                $(this).addClass('icon-check');
+            }
+        });
+
+        // 进行登录操作
+        form.on("submit(login)",function(d){
+            //登录时，获取前端数据
+            var username = d.field.username;
+            var pwd = d.field.password;
+            var captcha = d.field.captcha;
+            var email = d.field.email;
+
+            //异步，将前端的数据传递到后端
+            //使用vue的异步功能，就需要使用axios()方法
+            //使用axios()异步功能之前，需要先引入axios.min.js库文件
+            //axios()方法的使用，基本上与ajax()方法的使用是一样的
+            //axios({是前端传递给后端的数据}).then((前端接收后端返回的数据)=>{})
+            axios({
+                url:"/account/getLogin.do",
+                method:"POST",
+                //传参  /account/getLogin.do?username=...&pwd=...&captcha=...
+                params:{
+                    username:username,
+                    pwd:pwd,
+                    captcha:captcha,
+                    email:email
+                }
+            }).then((result)=>{
+                console.log(result);
+                //对后端返回的数据进行处理
+                var res = result.data.code;
+                if(res == 200){
+                    //获取到后端返回给前端的数据
+                    var user = result.data.data;
+                    //将user里面的数据，保存到前端缓存中
+                    //user字符串表示，前端缓存对象
+                    //JSON.stringify(user)将javascript对象转换成JSON字符串
+                    window.localStorage.setItem("user",JSON.stringify(user));
+                    //登录成功，跳转到主页
+                    location.href = "/forward/toPage.do?pageUrl=main";
+                } else {
+                    var msg = result.data.msg;
+                    alert(msg+"  登录失败");
+                }
+            }).catch((result)=>{
+                alert("请求失败");
+            });
+        });
+
+    });
+</script>
+</body>
+</html>

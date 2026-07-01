@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CRM后台登录</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="/resources/js/layuimini/lib/layui-v2.6.3/css/layui.css" media="all">
+    <link rel="stylesheet" href="/resources/css/arco-theme.css" media="all">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #0A0A0A;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 12px;
+        }
+        html { height: 100%; }
+
+        /* === 页面布局 === */
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
+            width: 100%;
+            max-width: 1100px;
+            padding: 20px;
+        }
+
+        /* === 角色容器 === */
+        .character-stage {
+            flex-shrink: 0;
+            width: 380px;
+            height: 480px;
+            position: relative;
+        }
+
+        /* === CSS 卡通角色 === */
+        .laugh-guy {
+            position: absolute;
+            width: 260px;
+            height: 340px;
+            left: 50%; top: 55%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        /* 身体 */
+        .laugh-body {
+            position: absolute;
+            width: 200px; height: 220px;
+            background: radial-gradient(ellipse at 50% 30%, #FFE566 0%, #FFD93D 40%, #F0C030 85%, #D4A020 100%);
+            border-radius: 50% 50% 45% 45%;
+            bottom: 20px; left: 30px;
+            box-shadow:
+                inset 0 -20px 40px rgba(180,130,30,0.3),
+                inset 0 20px 30px rgba(255,255,200,0.25),
+                0 8px 30px rgba(0,0,0,0.3);
+        }
+        /* 肚皮 */
+        .belly {
+            position: absolute;
+            width: 140px; height: 100px;
+            background: radial-gradient(ellipse, #FFFDF0 0%, #FFF5D1 40%, #F5E6B8 100%);
+            border-radius: 50%;
+            bottom: 70px; left: 60px;
+            box-shadow: inset 0 5px 15px rgba(255,255,255,0.6);
+        }
+        /* 头部 */
+        .head {
+            position: absolute;
+            width: 160px; height: 150px;
+            background: radial-gradient(ellipse at 50% 35%, #FFE566 0%, #FFD93D 50%, #F0C030 100%);
+            border-radius: 50% 50% 42% 42%;
+            top: 10px; left: 50px;
+            box-shadow:
+                inset 0 -15px 25px rgba(180,130,30,0.25),
+                inset 0 15px 20px rgba(255,255,200,0.2),
+                0 6px 20px rgba(0,0,0,0.25);
+        }
+        /* 左眼 */
+        .eye-left {
+            position: absolute;
+            width: 30px; height: 18px;
+            border: 4px solid #1a1a1a;
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            top: 58px; left: 68px;
+            transform: rotate(-8deg);
+        }
+        /* 右眼 */
+        .eye-right {
+            position: absolute;
+            width: 30px; height: 18px;
+            border: 4px solid #1a1a1a;
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            top: 58px; left: 135px;
+            transform: rotate(8deg);
+        }
+        /* 嘴巴 */
+        .mouth {
+            position: absolute;
+            width: 60px; height: 40px;
+            background: #000;
+            border-radius: 0 0 35px 35px;
+            top: 70px; left: 105px;
+            overflow: hidden;
+        }
+        /* 上排牙 */
+        .mouth::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 2px; right: 2px;
+            height: 14px;
+            background: #fff;
+            border-radius: 0 0 6px 6px;
+            box-shadow: inset 0 2px 0 #e0e0e0;
+        }
+        /* 下排牙 */
+        .mouth::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 4px; right: 4px;
+            height: 10px;
+            background: #fff;
+            border-radius: 6px 6px 0 0;
+        }
+        /* 左手臂 + 手 */
+        .arm-left {
+            position: absolute;
+            width: 70px; height: 50px;
+            background: radial-gradient(ellipse, #5D4E37 0%, #4A3C28 100%);
+            border-radius: 50%;
+            bottom: 100px; left: 15px;
+            transform: rotate(20deg);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+        .arm-right {
+            position: absolute;
+            width: 70px; height: 50px;
+            background: radial-gradient(ellipse, #5D4E37 0%, #4A3C28 100%);
+            border-radius: 50%;
+            bottom: 100px; left: 175px;
+            transform: rotate(-20deg);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+        /* 脚 */
+        .foot-left {
+            position: absolute;
+            width: 55px; height: 30px;
+            background: #4A3C28;
+            border-radius: 50%;
+            bottom: 0; left: 52px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+        .foot-right {
+            position: absolute;
+            width: 55px; height: 30px;
+            background: #4A3C28;
+            border-radius: 50%;
+            bottom: 0; left: 153px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+
+        /* === 笑声效果气泡 === */
+        .laugh-bubble {
+            position: absolute;
+            font-size: 28px;
+            opacity: 0;
+            animation: floatUp 2s ease-out infinite;
+            pointer-events: none;
+            color: #FFD93D;
+            text-shadow: 0 0 10px rgba(255,217,61,0.5);
+        }
+        .laugh-bubble:nth-child(1) { animation-delay: 0s; left: 60px; top: 0; }
+        .laugh-bubble:nth-child(2) { animation-delay: 0.7s; left: 120px; top: -10px; }
+        .laugh-bubble:nth-child(3) { animation-delay: 1.4s; left: 90px; top: 5px; }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-120px) scale(1.8); }
+        }
+
+        /* === 身体抖动大笑 === */
+        @keyframes shakeLaugh {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            15% { transform: translate(-50%, -50%) rotate(-2deg) scale(1.02); }
+            30% { transform: translate(-50%, -50%) rotate(2deg); }
+            45% { transform: translate(-48%, -52%) rotate(-1.5deg) scale(1.03); }
+            60% { transform: translate(-52%, -48%) rotate(1.5deg); }
+            75% { transform: translate(-50%, -50%) rotate(-1deg) scale(1.02); }
+            90% { transform: translate(-50%, -50%) rotate(1deg); }
+        }
+        .laugh-guy.laughing {
+            animation: shakeLaugh 0.8s ease-in-out infinite;
+        }
+
+        /* === 登录表单 === */
+        .login-main {
+            width: 428px;
+            flex-shrink: 0;
+        }
+        .login-main .login-bottom .center .item input {
+            display: inline-block; width: 227px; height: 22px;
+            padding: 0; position: absolute; border: 0; outline: 0;
+            font-size: 14px; letter-spacing: 0;
+            color: #E5E6EB; background: transparent;
+        }
+        .login-main .login-bottom .center .item .icon {
+            display: inline-block; width: 33px; height: 22px; opacity: 0.5;
+        }
+        .login-main .login-bottom .center .item {
+            width: 288px; height: 35px;
+            border-bottom: 1px solid #2E2E33;
+            margin-bottom: 35px;
+            transition: border-color 0.3s;
+        }
+        .login-main .login-bottom .center .item:focus-within {
+            border-bottom-color: #22D068;
+        }
+        .login-main .login-top {
+            height: 117px;
+            background: linear-gradient(135deg, #10b860 0%, #22D068 50%, #26e070 100%);
+            border-radius: 12px 12px 0 0;
+            font-size: 30px; font-weight: 600; color: #0A0A0A;
+            line-height: 117px; text-align: center; overflow: hidden;
+            position: relative;
+        }
+        .login-main .login-top .bg1 {
+            display: inline-block; width: 74px; height: 74px;
+            background: #0A0A0A; opacity: .06;
+            border-radius: 0 74px 0 0;
+            position: absolute; left: 0; top: 43px;
+        }
+        .login-main .login-top .bg2 {
+            display: inline-block; width: 94px; height: 94px;
+            background: #0A0A0A; opacity: .06;
+            border-radius: 50%;
+            position: absolute; right: -16px; top: -16px;
+        }
+        .login-main .login-bottom {
+            width: 428px; background: #1A1A1F;
+            border-radius: 0 0 12px 12px; padding-bottom: 53px;
+            border: 1px solid #2E2E33; border-top: none;
+        }
+        .login-main .login-bottom .center {
+            width: 288px; margin: 0 auto;
+            padding-top: 40px; padding-bottom: 15px;
+            position: relative;
+        }
+        input::-webkit-input-placeholder { color: #5E5E66; }
+        input::-moz-placeholder { color: #5E5E66; }
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px #1A1A1F inset !important;
+            -webkit-text-fill-color: #E5E6EB !important;
+        }
+        .login-main .login-bottom .login-btn {
+            width: 288px; height: 44px;
+            background: #22D068; border-radius: 4px;
+            margin: 24px auto 0;
+            text-align: center; line-height: 44px;
+            color: #0A0A0A; font-size: 15px; font-weight: 600;
+            letter-spacing: 1px; cursor: pointer; border: none;
+            transition: all 0.3s ease;
+        }
+        .login-main .login-bottom .login-btn:hover {
+            background: #34e07a;
+            box-shadow: 0 0 24px rgba(34,208,104,0.4);
+            transform: translateY(-1px);
+        }
+        .error-msg {
+            color: #F56C6C; text-align: center;
+            margin-top: 12px; display: none; font-size: 13px;
+        }
+        .login-main .login-bottom .center .item .validateImg {
+            position: absolute; right: 1px; cursor: pointer;
+            height: 36px; border: 1px solid #2E2E33; border-radius: 4px;
+        }
+
+        /* 响应式 */
+        @media screen and (max-width: 900px) {
+            .login-wrapper { flex-direction: column; gap: 20px; }
+            .character-stage { width: 280px; height: 340px; }
+            .login-main { width: 360px; }
+            .login-main .login-top { width: 360px; }
+            .login-main .login-bottom { width: 360px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <!-- 角色区 -->
+    <div class="character-stage" id="charStage">
+        <div class="laugh-guy laughing" id="laughGuy">
+            <!-- 笑声气泡 -->
+            <span class="laugh-bubble">哈</span>
+            <span class="laugh-bubble">哈</span>
+            <span class="laugh-bubble">哈</span>
+
+            <!-- 头部 -->
+            <div class="head"></div>
+            <!-- 眼睛 -->
+            <div class="eye-left"></div>
+            <div class="eye-right"></div>
+            <!-- 嘴巴 -->
+            <div class="mouth"></div>
+            <!-- 身体 -->
+            <div class="laugh-body"></div>
+            <!-- 肚皮 -->
+            <div class="belly"></div>
+            <!-- 手臂 -->
+            <div class="arm-left"></div>
+            <div class="arm-right"></div>
+            <!-- 脚 -->
+            <div class="foot-left"></div>
+            <div class="foot-right"></div>
+        </div>
+    </div>
+
+    <!-- 登录表单 -->
+    <div class="login-main">
+        <div class="login-top">
+            <span>CRM后台登录</span>
+            <span class="bg1"></span>
+            <span class="bg2"></span>
+        </div>
+        <form class="layui-form login-bottom" action="javascript:;">
+            <div class="center">
+                <div class="item">
+                    <span class="icon icon-2"></span>
+                    <input type="text" id="username" name="username" value="" lay-verify="required" placeholder="请输入登录账号" maxlength="24"/>
+                </div>
+                <div class="item">
+                    <span class="icon icon-3"></span>
+                    <input type="password" name="password" value="" lay-verify="required" placeholder="请输入密码" maxlength="20">
+                    <span class="bind-password icon icon-4"></span>
+                </div>
+                <div class="item" style="width: 137px;">
+                    <input type="text" name="captcha" lay-verify="required" placeholder="请输入验证码" maxlength="4">
+                    <img class="validateImg" src="/captcha/getCaptcha.do" onclick="this.src='/captcha/getCaptcha.do?'+new Date().getTime()" title="点击刷新验证码">
+                </div>
+            </div>
+            <div class="layui-form-item" style="text-align:center; width:100%;height:100%;margin:0px;">
+                <button class="login-btn" lay-submit="" lay-filter="login">立即登录</button>
+            </div>
+            <div class="error-msg" id="errorMsg"></div>
+        </form>
+    </div>
+
+</div>
+
+<script src="/resources/js/layuimini/lib/layui-v2.6.3/layui.js" charset="utf-8"></script>
+<script src="/resources/js/axios.min.js"></script>
+<script src="/resources/js/jquery-3.4.1.min.js"></script>
+<script>
+// === 鼠标跟随：角色朝鼠标方向缓慢移动 ===
+(function(){
+    var stage = document.getElementById('charStage');
+    var guy = document.getElementById('laughGuy');
+    if(!stage || !guy) return;
+
+    var stageRect = stage.getBoundingClientRect();
+    var centerX = stageRect.width / 2;
+    var centerY = stageRect.height / 2;
+    var targetX = 0, targetY = 0;
+    var currentX = 0, currentY = 0;
+
+    stage.addEventListener('mousemove', function(e){
+        var rect = stage.getBoundingClientRect();
+        targetX = e.clientX - rect.left - centerX;
+        targetY = e.clientY - rect.top - centerY;
+    });
+
+    stage.addEventListener('mouseleave', function(){
+        targetX = 0; targetY = 0;
+    });
+
+    function animate(){
+        // 平滑插值
+        currentX += (targetX - currentX) * 0.06;
+        currentY += (targetY - currentY) * 0.06;
+
+        // 限制移动范围
+        var maxMove = 50;
+        var dx = Math.max(-maxMove, Math.min(maxMove, currentX));
+        var dy = Math.max(-maxMove, Math.min(maxMove, currentY));
+
+        // 微旋转跟随方向
+        var tiltX = (dx / maxMove) * 5;
+        var tiltY = (dy / maxMove) * 3;
+
+        guy.style.transform = 'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) rotate('+tiltX+'deg)';
+
+        requestAnimationFrame(animate);
+    }
+
+    // 初始化位置
+    guy.style.transition = 'none';
+    requestAnimationFrame(function(){
+        guy.style.transition = '';
+        animate();
+    });
+})();
+
+// === 登录逻辑 ===
+layui.use(['form','jquery'], function(){
+    var $ = layui.jquery, form = layui.form;
+
+    if (top.location != self.location) top.location = self.location;
+
+    $('.bind-password').on('click', function () {
+        if ($(this).hasClass('icon-5')) {
+            $(this).removeClass('icon-5');
+            $("input[name='password']").attr('type', 'password');
+        } else {
+            $(this).addClass('icon-5');
+            $("input[name='password']").attr('type', 'text');
+        }
+    });
+
+    form.on("submit(login)",function(d){
+        var username = d.field.username;
+        var pwd = d.field.password;
+        var captcha = d.field.captcha;
+
+        if (!username || !pwd) {
+            $("#errorMsg").text("请输入用户名和密码").show();
+            return;
+        }
+        if (!captcha) {
+            $("#errorMsg").text("请输入验证码").show();
+            return;
+        }
+
+        axios({
+            url: "/account/getLogin.do",
+            method: "POST",
+            params: { username: username, pwd: pwd, captcha: captcha }
+        }).then((result)=>{
+            console.log(result);
+            if (result.data.code == 200) {
+                var user = result.data.data;
+                window.localStorage.setItem("user", JSON.stringify(user));
+                location.href = "/forward/toPage.do?pageUrl=main";
+            } else {
+                $("#errorMsg").text(result.data.msg + "，登录失败").show();
+            }
+        }).catch(()=>{
+            $("#errorMsg").text("请求失败，请检查网络").show();
+        });
+    });
+});
+</script>
+</body>
+</html>
